@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+<title>MOREX SHOPPING</title>
+<style>
+:root{--black:#080808;--white:#fff;--muted:#aaa;--line:#292929}
+*{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:#111;font-family:Arial,Helvetica,sans-serif}
+header{background:#050505;color:#fff;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px}.logo span{color:#aaa;font-weight:400}
+header button,.btn{border:0;border-radius:24px;padding:11px 17px;background:#fff;color:#000;font-weight:700;cursor:pointer}
+.hero{background:linear-gradient(120deg,#050505,#303030);color:#fff;padding:48px 6%;min-height:230px}
+.hero small{letter-spacing:3px;color:#bbb}.hero h1{font-size:clamp(30px,6vw,52px);margin:14px 0 8px}.hero p{color:#ddd;margin:0 0 22px}
+main{max-width:1100px;margin:auto;padding:24px 5%}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.categories{display:flex;gap:9px;overflow:auto;padding:15px 0}
+.categories button{white-space:nowrap;border:1px solid #ccc;background:#fff;border-radius:22px;padding:9px 14px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:14px;overflow:hidden}
+.pic{height:130px;background:#eee;display:grid;place-items:center;font-size:46px}
+.info{padding:13px}.info h3{font-size:15px;margin:0 0 7px}.price{font-weight:800}.tag{font-size:11px;color:#666;margin:7px 0 12px}
+.card button{width:100%;border:0;background:#090909;color:#fff;border-radius:8px;padding:10px;font-weight:700;cursor:pointer}
+.search{width:100%;padding:13px 15px;border:1px solid #ccc;border-radius:10px;margin:12px 0 18px;font-size:15px}
+.panel{background:#fff;border:1px solid #e5e5e5;border-radius:14px;padding:18px;margin-top:24px}
+.cart-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eee;padding:9px 0}
+footer{background:#080808;color:#ddd;text-align:center;padding:24px 12px;margin-top:35px;font-size:13px}
+.note{font-size:12px;color:#666;line-height:1.5}
+@media(min-width:700px){.hero{padding:65px 10%}.pic{height:155px}}
+</style>
+</head>
+<body>
+<header><div class="logo">MOREX <span>SHOPPING</span></div><button onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">Cart (<b id="count">0</b>)</button></header>
+<section class="hero"><small>DISCOVER • SHOP • ENJOY</small><h1>Everything you love.<br>One place.</h1><p>Fashion, electronics, home essentials and more.</p><a class="btn" href="#products" style="display:inline-block;text-decoration:none">Explore Products</a></section>
+<main>
+<div class="section-title"><h2>Shop by Category</h2></div>
+<div class="categories" id="categories">
+<button onclick="filter('All')">All</button><button onclick="filter('Fashion')">Fashion</button><button onclick="filter('Electronics')">Electronics</button><button onclick="filter('Home & Kitchen')">Home & Kitchen</button><button onclick="filter('Beauty')">Beauty</button><button onclick="filter('Toys')">Toys</button><button onclick="filter('Sports')">Sports</button><button onclick="filter('Accessories')">Accessories</button>
+</div>
+<h2 id="products">Featured Products</h2>
+<input class="search" id="search" placeholder="Search products..." oninput="render()">
+<div class="grid" id="grid"></div>
+<section class="panel" id="cart"><h2>Your Cart</h2><div id="cartItems">Your cart is empty.</div><p><b>Total: ₹<span id="total">0</span></b></p><button class="btn" onclick="checkout()">Order on WhatsApp</button><p class="note">This starter store sends order details to WhatsApp. Online payments, customer accounts, live inventory and automatic shipping are not connected yet.</p></section>
+</main>
+<footer>© 2026 MOREX SHOPPING • Customer support on WhatsApp<br><br>Demo storefront. Product availability and prices must be confirmed before accepting orders.</footer>
+<script>
+const WA='917738582530';
+const products=[
+{name:'Cotton Vegetable Storage Bag',cat:'Home & Kitchen',price:99,icon:'🛍️'},
+{name:'Everyday T-Shirt',cat:'Fashion',price:299,icon:'👕'},
+{name:'Wireless Earbuds',cat:'Electronics',price:499,icon:'🎧'},
+{name:'Kids Learning Toy',cat:'Toys',price:249,icon:'🧸'},
+{name:'Kitchen Storage Organizer',cat:'Home & Kitchen',price:199,icon:'🏠'},
+{name:'Fitness Resistance Bands',cat:'Sports',price:199,icon:'🏋️'},
+{name:'Fashion Accessories Set',cat:'Accessories',price:149,icon:'⌚'},
+{name:'Personal Care Kit',cat:'Beauty',price:229,icon:'🧴'}
+];
+let cart=[],active='All';
+function filter(c){active=c;render()}
+function render(){
+let q=document.getElementById('search').value.toLowerCase();
+let shown=products.filter(p=>(active==='All'||p.cat===active)&&p.name.toLowerCase().includes(q));
+document.getElementById('grid').innerHTML=shown.map(p=>`<article class="card"><div class="pic">${p.icon}</div><div class="info"><h3>${p.name}</h3><div class="price">₹${p.price}</div><div class="tag">${p.cat} • Sample listing</div><button onclick="add('${p.name}')">Add to Cart</button></div></article>`).join('');
+document.getElementById('count').textContent=cart.length;
+document.getElementById('cartItems').innerHTML=cart.length?cart.map((p,i)=>`<div class="cart-row"><span>${p.name}</span><span>₹${p.price} <button onclick="removeItem(${i})" style="border:0;background:none;cursor:pointer">✕</button></span></div>`).join(''):'Your cart is empty.';
+document.getElementById('total').textContent=cart.reduce((s,p)=>s+p.price,0);
+}
+function add(name){let p=products.find(x=>x.name===name);cart.push(p);render()}
+function removeItem(i){cart.splice(i,1);render()}
+function checkout(){
+if(!cart.length){alert('Please add a product first.');return}
+let lines=cart.map(p=>`${p.name} - ₹${p.price}`).join('%0A');
+let total=cart.reduce((s,p)=>s+p.price,0);
+let msg=`Hello MOREX SHOPPING, I want to order:%0A${lines}%0AEstimated total: ₹${total}%0A%0APlease confirm availability, delivery charges and final price.`;
+window.open(`https://wa.me/${WA}?text=${msg}`,'_blank');
+}
+render();
+</script>
+</body></html>

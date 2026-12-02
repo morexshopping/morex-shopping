@@ -34,6 +34,20 @@
 <div class="field full"><label for="supplierUrl">Supplier product URL</label><input id="supplierUrl" type="url" maxlength="500"></div><div class="field"><label for="productImage">Product image</label><input id="productImage" type="file" accept="image/*"><span class="note">Image is resized to fit browser storage.</span><img id="imagePreview" class="image-preview hidden" alt="Selected product preview"></div></div><p class="inline-row"><button class="btn btn-dark" id="saveProductButton" type="submit">Save product</button><button class="btn btn-light hidden" id="cancelEdit" type="button">Cancel edit</button></p></form><div class="section-heading"><h3>Bulk product import</h3><span class="note">CSV or JSON · up to 500 products per file</span></div><div class="admin-form"><div class="field"><label for="bulkProductsFile">Choose CSV or JSON file</label><input id="bulkProductsFile" type="file" accept=".csv,.json,text/csv,application/json"><span class="note">CSV headers: name, description, category, price, purchase_price, stock, supplier_name, supplier_whatsapp, supplier_sku, supplier_product_url, image_url, icon. JSON accepts an array of product objects with the same field names.</span></div><p><button class="btn btn-dark" id="importProductsButton" type="button">Import products</button></p></div><div class="section-heading"><h3>Product inventory</h3><span class="note">Purchase price is private to admin accounts.</span></div><div id="adminProducts" class="admin-list"></div></div>
 <div id="ordersTab" class="tab-panel hidden"><div class="section-heading"><h3>Customer orders</h3></div><div id="adminOrders" class="admin-list"></div></div><p class="status-message" id="adminMessage" aria-live="polite"></p></section>
 </main><footer>© 2026 MOREX SHOPPING · Discover · Shop · Enjoy</footer>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const adminButton=document.getElementById('openAdmin');
+ const loginPanel=document.getElementById('adminLoginPanel');
+ if(adminButton&&loginPanel){
+  adminButton.addEventListener('click',function(){
+   loginPanel.classList.remove('hidden');
+   loginPanel.scrollIntoView({behavior:'smooth',block:'center'});
+   const email=document.getElementById('adminEmail');
+   if(email)email.focus({preventScroll:true});
+  });
+ }
+});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <script>
 'use strict';
@@ -153,13 +167,7 @@ async function trackOrder(){
  const o=data?.[0];
  $('trackingResult').innerHTML=o?'<strong>'+esc(o.order_id)+'</strong> · <span class="status-pill">'+esc(o.status)+'</span><br>Placed '+new Date(o.created_at).toLocaleString()+' · ₹'+money(o.total)+'<br>'+(o.items||[]).map(i=>esc(i.name)+' × '+Number(i.qty)).join(', '):'No matching order found. Check both the order ID and phone number.';
 }
-$('search').addEventListener('input',render);$('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b){active=b.dataset.category;render()}});$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addToCart(b.dataset.add)});$('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-qty]');if(b)changeCart(b.dataset.id,Number(b.dataset.qty))});$('cartJump').addEventListener('click',()=>$('cart').scrollIntoView({behavior:'smooth'}));$('ordersJump').addEventListener('click',()=>$('track').scrollIntoView({behavior:'smooth'}));$('checkoutButton').addEventListener('click',checkout);$('trackForm').addEventListener('submit',e=>{e.preventDefault();trackOrder()});$('openAdmin').addEventListener('click',()=>{
- $('adminLoginPanel').classList.remove('hidden');
- $('adminLoginMessage').textContent='';
- $('adminLoginPanel').scrollIntoView({behavior:'smooth',block:'center'});
- $('adminEmail').focus({preventScroll:true});
- });
- $('adminLoginForm').addEventListener('submit',async e=>{
+$('search').addEventListener('input',render);$('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b){active=b.dataset.category;render()}});$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addToCart(b.dataset.add)});$('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-qty]');if(b)changeCart(b.dataset.id,Number(b.dataset.qty))});$('cartJump').addEventListener('click',()=>$('cart').scrollIntoView({behavior:'smooth'}));$('ordersJump').addEventListener('click',()=>$('track').scrollIntoView({behavior:'smooth'}));$('checkoutButton').addEventListener('click',checkout);$('trackForm').addEventListener('submit',e=>{e.preventDefault();trackOrder()});$('adminLoginForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const email=$('adminEmail').value.trim();
  const password=$('adminPassword').value;

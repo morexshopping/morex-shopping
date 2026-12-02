@@ -62,7 +62,7 @@ async function requireAdmin(){
 async function loadAdminData(){
   await requireAdmin();
   const [productResult,costResult,orderResult]=await Promise.all([
-    supabaseClient.from('products').select('*').order('created_at',{ascending:false}),
+    supabaseClient.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false}),
     supabaseClient.from('product_costs').select('*'),
     supabaseClient.from('orders').select('*').order('created_at',{ascending:false})
   ]);
@@ -99,7 +99,7 @@ async function saveProduct(e){
   await requireAdmin();
   const id=$('productId').value,old=products.find(p=>p.id===id);
   const rawPurchase=$('productPurchasePrice').value;
-  const item={id:id||crypto.randomUUID(),name:$('productName').value.trim(),description:$('productDescription').value.trim(),cat:$('productCategory').value.trim(),purchasePrice:rawPurchase===''?null:Number(rawPurchase),price:Number($('productPrice').value),stock:Number($('productStock').value),icon:old?.icon||'🛍️',image:editingImage,supplierName:$('supplierName').value.trim(),supplierWhatsApp:$('supplierWhatsApp').value.replace(/\\D/g,''),supplierSku:$('supplierSku').value.trim(),supplierUrl:$('supplierUrl').value.trim()};
+  const item={id:id||crypto.randomUUID(),name:$('productName').value.trim(),description:$('productDescription').value.trim(),cat:$('productCategory').value.trim(),purchasePrice:rawPurchase===''?null:Number(rawPurchase),price:Number($('productPrice').value),stock:Number($('productStock').value),icon:old?.icon||'🛍️',image:editingImage,supplierName:$('supplierName').value.trim(),supplierWhatsApp:$('supplierWhatsApp').value.replace(/\D/g,''),supplierSku:$('supplierSku').value.trim(),supplierUrl:$('supplierUrl').value.trim()};
   if(!item.name||!item.cat||!Number.isFinite(item.price)||item.price<0||!Number.isInteger(item.stock)||item.stock<0||(item.purchasePrice!==null&&(!Number.isFinite(item.purchasePrice)||item.purchasePrice<0))){alert('Please enter valid product details.');return;}
   const file=$('productImage').files[0];
   if(file){

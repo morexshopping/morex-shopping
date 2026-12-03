@@ -49,7 +49,32 @@ const hotels=[
 function render(list){document.getElementById('hotelGrid').innerHTML=list.map(h=>'<article class="card"><div class="photo" style="background-image:url(\''+h.img+'\')"></div><div class="card-body"><div class="tag">'+h.kind+'</div><h3>'+h.name+'</h3><div class="meta"><span>⌖ '+h.place+'</span></div><p class="muted">'+h.features+'</p><div class="price">'+h.rate+' <small>indicative</small></div><div class="card-actions"><button class="btn" onclick="openBooking(\''+h.name.replace(/'/g,"\\'")+'\')">Enquire / Book</button></div></div></article>').join('')}
 function filterHotels(){let q=document.getElementById('q').value.toLowerCase();render(hotels.filter(h=>(h.name+' '+h.place+' '+h.kind).toLowerCase().includes(q)))}
 function openBooking(n){document.getElementById('hotelName').value=n;document.getElementById('bookingDialog').showModal()}
-function sendBooking(e){e.preventDefault();let v=id=>document.getElementById(id).value;let msg='MOREX HOTELS - Booking Enquiry%0A'+'Property/Package: '+encodeURIComponent(v('hotelName'))+'%0AName: '+encodeURIComponent(v('name'))+'%0APhone: '+encodeURIComponent(v('phone'))+'%0ACheck-in: '+encodeURIComponent(v('dateIn'))+'%0ACheck-out: '+encodeURIComponent(v('dateOut'))+'%0AGuests: '+encodeURIComponent(v('guestCount'))+'%0APreference: '+encodeURIComponent(v('notes'));window.open('https://wa.me/917738754253?text='+msg,'_blank')}
+function sendBooking(e){
+  e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim();
+  const checkIn=v('dateIn'), checkOut=v('dateOut');
+  if(!checkIn || !checkOut || checkOut<=checkIn){
+    alert('Please select a check-out date later than your check-in date.');
+    return;
+  }
+  const phone=v('phone').replace(/[\\s-]/g,'');
+  if(!/^[0-9+]{10,15}$/.test(phone)){
+    alert('Please enter a valid phone number.');
+    return;
+  }
+  const lines=[
+    'MOREX HOTELS - Booking Enquiry',
+    'Property/Package: '+v('hotelName'),
+    'Name: '+v('name'),
+    'Phone: '+phone,
+    'Check-in: '+checkIn,
+    'Check-out: '+checkOut,
+    'Guests: '+v('guestCount'),
+    'Preference: '+(v('notes')||'Not specified')
+  ];
+  const url='https://wa.me/917738754253?text='+encodeURIComponent(lines.join('\\n'));
+  window.open(url,'_blank','noopener');
+}
 render(hotels);
 const today=new Date().toISOString().slice(0,10);document.getElementById('checkin').min=today;document.getElementById('dateIn').min=today;document.getElementById('dateOut').min=today;
 document.getElementById('dateIn').addEventListener('change',e=>document.getElementById('dateOut').min=e.target.value);
